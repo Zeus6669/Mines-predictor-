@@ -162,9 +162,15 @@ if __name__ == "__main__":
 
     print("🚀 Bot is running on webhook...")
 
-    # Run webhook server
-    app.run_webhook(
-        listen="0.0.0.0",
-        port=PORT,
-        webhook_url=f"{WEBHOOK_URL}/{TOKEN}",
-    )
+    # Health check route (prevents Render issues)
+async def health(request):
+    return web.Response(text="OK")
+
+app.web_app.add_routes([web.get("/", health)])
+
+app.run_webhook(
+    listen="0.0.0.0",
+    port=PORT,
+    url_path=TOKEN,  # 🔥 THIS FIXES THE 404
+    webhook_url=f"{WEBHOOK_URL}/{TOKEN}",
+)
